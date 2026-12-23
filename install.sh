@@ -95,7 +95,7 @@ http.createServer((req, res) => {
     const tf = path.join(DIR, 'import.token');
     const tok = new URL(req.url, 'http://x').searchParams.get('token');
     if (!fs.existsSync(tf) || !tok || tok !== fs.readFileSync(tf, 'utf8').trim()) return send(403, { error: 'no' });
-    let b = ''; req.on('data', c => b += c);
+    let b = ''; req.setEncoding('utf8'); req.on('data', c => b += c);
     return req.on('end', () => {
       try {
         const d = JSON.parse(b);
@@ -108,7 +108,7 @@ http.createServer((req, res) => {
   if (req.method === 'GET' && (url === '/health' || url === '/rest/v1/')) return send(200, { ok: true });
   const m = url.match(/^\/rest\/v1\/rpc\/(cd_get|cd_put)$/);
   if (req.method !== 'POST' || !m) return send(404, { error: 'not found' });
-  let body = '', size = 0;
+  let body = '', size = 0; req.setEncoding('utf8');
   req.on('data', c => { size += c.length; if (size > 30e6) { send(413, { error: 'too big' }); req.destroy(); } else body += c; });
   req.on('end', () => {
     let args; try { args = JSON.parse(body || '{}'); } catch (e) { return send(400, { error: 'bad json' }); }
@@ -139,7 +139,8 @@ $HOST {
 }
 CADDY
 systemctl daemon-reload
-systemctl enable --now kitayskiy
+systemctl enable kitayskiy
+systemctl restart kitayskiy
 systemctl restart caddy
 sleep 5
 echo
