@@ -278,7 +278,7 @@ const endT=(t,m)=>{const [h,mi]=t.split(':').map(Number);const x=h*60+mi+m;retur
 const TODAY=iso(new Date());
 // ---------- «база» (в макете — в браузере) ----------
 const SESK='cd_ses_v4';
-const SB_URL='https://vhvvqqkesqybtzqjodcq.supabase.co',SB_KEY='sb_publishable_qmG1QJ4MwzbijwHv6h9SqA_9uDHz26f';
+const SB_URL='https://134-0-115-128.sslip.io',SB_KEY='sb_publishable_qmG1QJ4MwzbijwHv6h9SqA_9uDHz26f';
 const EMPTY=()=>({payInfo:'',users:[],lessons:[],prog:{},progx:{},disney:{},prices:[{m:40,p:600},{m:45,p:650}],results:[],tp:[],series:[]});
 let DB=EMPTY(),REV=0,CRED=null;
 async function rpc(fn,args,ka){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args),keepalive:!!ka});if(!r.ok)throw new Error('http '+r.status);return r.json()}
@@ -466,7 +466,7 @@ function headHTML(){
   const tabs=TABS[me.role];
   return `<div class="hd"><div class="logo">Китайский с Дианой</div><div class="tabs">${tabs.map(t=>`<a class="${S.tab===t[0]?'on':''}" data-t="${t[0]}">${t[1]}</a>`).join('')}</div>
   <div class="nick" id="nick"><span class="av">${me.nick[0]}</span><span>${me.nick}<small>${({admin:'преподаватель',student:'ученик и родители'})[me.role]}</small></span><span style="opacity:.6">▾</span></div>
-  <div class="menu ${S.menu?'show':''}" id="menu"><button id="lo">Выйти</button></div></div>`;
+  <div class="menu ${S.menu?'show':''}" id="menu">${me.role==='admin'?'<button id="bk">Скачать копию данных</button>':''}<button id="lo">Выйти</button></div></div>`;
 }
 // ---------- уроки недели ----------
 const lessonsOf=sid=>DB.lessons.filter(l=>!sid||l.sid===sid).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -796,7 +796,7 @@ function render(){
   const th=themeNow(),useT=!dth&&th.bg;
   app.innerHTML=`<div class="stage${(dth||useT)?' themed':''}"${dth?` style="background:${dth.bg}"`:useT?` style="background:${th.bg}"`:''}>${sceneHTML()}${dth?'':fxHTML(th)}${headHTML()}<div class="wrap">${dth?'':thbarHTML(th)}${body}</div></div>`;
   $$('.tabs a').forEach(a=>a.onclick=()=>{S.tab=a.dataset.t;S.viewer=null;S.menu=false;render()});
-  $('#nick').onclick=()=>{S.menu=!S.menu;$('#menu').classList.toggle('show',S.menu)};$('#lo').onclick=logout;
+  $('#nick').onclick=()=>{S.menu=!S.menu;$('#menu').classList.toggle('show',S.menu)};$('#lo').onclick=logout;if($('#bk'))$('#bk').onclick=()=>{try{const d=new Date(),p=n=>String(n).padStart(2,'0'),nm='kitayskiy-kopiya-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json',b=new Blob([JSON.stringify(DB)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}catch(e){alert('Не удалось скачать копию')}};
   if(S.tab==='diary')bindWeek(false);
   if(S.tab==='sched'){bindWeek(true);}
   if(S.tab==='stud')bindStud();
